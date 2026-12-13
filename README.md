@@ -35,11 +35,14 @@ The nineteenth input is the credit limit (`X1`). Use an explicit list of input c
 
 The initial CSV check found 30,000 rows, 30,000 unique customer IDs, and no blank cells. The target has 23,364 customers without a default payment and 6,636 with one, a default rate of 22.12%.
 
-For the first data notebook:
+Open the [data audit notebook](notebooks/01_data_audit.ipynb) to follow the checks and run each step. To reproduce the audit from the repository root in a Python 3.14 virtual environment:
 
-- Reproduce the row count, unique customer IDs, blank cell count, and target counts.
-- Map the CSV's `X1`–`X23` columns to the documented field names. Record the observed values of coded repayment fields and flag any codes that the documentation does not explain.
-- Check which fields were available by the scoring time. Keep the target and customer ID out of the model inputs.
+```sh
+python -m pip install -r requirements-data.txt
+jupyter-execute notebooks/01_data_audit.ipynb
+```
+
+The first run downloads the UCI CSV. The notebook checks the source fingerprint, verifies counts and repayment codes, and reproduces the split from seed 42. For modeling and evaluation, join the [frozen split](data/customer_split.csv) to the source CSV by `ID`, then select the [feature list](data/feature_sets.json) for each experiment. The final notebook cell shows this join for experiment C.
 
 ## 4. Experiments A–D
 
