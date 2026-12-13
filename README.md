@@ -1,4 +1,4 @@
-# Kaspi-inspired credit default prediction
+# Credit Default Prediction
 
 ## 1. Define the prediction
 
@@ -14,7 +14,7 @@
 | First model inputs | Credit limit, prior repayment status, bill amounts, and payment amounts. Customer ID and demographic fields are excluded from the first model. |
 | Model output | An estimated probability from 0 to 1 |
 
-The data contains 30,000 credit card customers from Taiwan. Repayment, billing, and payment history covers April through September 2005. The evaluation will measure performance on held-out customers from that cohort. Validation on Kaspi customers would require separate data. [UCI Default of Credit Card Clients](https://doi.org/10.24432/C55S3H) · [UCI CSV](https://archive.ics.uci.edu/static/public/350/data.csv)
+The data contains 30,000 credit card customers from Taiwan. Repayment, billing, and payment history covers April through September 2005. The evaluation will measure performance on held-out customers from that cohort. Use with another bank’s customers would require separate validation data. [UCI Default of Credit Card Clients](https://doi.org/10.24432/C55S3H) · [UCI CSV](https://archive.ics.uci.edu/static/public/350/data.csv)
 
 ## 2. Choose the inputs
 
