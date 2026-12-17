@@ -1,5 +1,35 @@
 # Credit Default Prediction
 
+**Does adding five months of financial history improve next-month default predictions?** We compare a September snapshot with April–September history for the same customers. The team has audited the data and explored repayment patterns. We have yet to compare the models.
+
+### Start here
+
+| Work | What to open | What it establishes |
+| --- | --- | --- |
+| 1. Data preparation | [Customer audit and split](notebooks/01_data_audit.ipynb) | Each customer appears once. All experiments use the same 24,000 training and 6,000 test IDs. |
+| 2. Exploratory data analysis | [Repayment history, bills and payments](notebooks/02_exploratory_analysis.ipynb) | Steps 1–5 examine September. Step 6 compares April–August histories within each September status using training customers only. |
+| 3. Modeling | [Issue #2](https://github.com/zeropoint-team/Credit-default-prediction/issues/2) | Train A–D on shared validation folds and fit preprocessing inside each training fold. |
+| 4. Evaluation | [Issue #3](https://github.com/zeropoint-team/Credit-default-prediction/issues/3) | Compare C and D on the same customers for ranking, probability quality and calibration. |
+
+### What the training data shows
+
+Among 4,527 customers who paid on time in September (`X6 = -1`), next-month default rates differed by earlier repayment history.
+
+| April–August history | Training customers | Next-month defaults | Observed rate |
+| --- | ---: | ---: | ---: |
+| No documented delay code | 3,760 | 513 | 13.64% |
+| At least one documented delay code | 767 | 240 | 31.29% |
+
+The gap is **17.65 percentage points**. Codes 1–9 identify documented delays. The first group can include undocumented codes −2 and 0, so it does not establish a perfect payment record. These customers share a September status but can differ in their bills, limits and payments. The gap motivates the C–D comparison. It does not measure a model improvement.
+
+To reproduce both notebooks, run these commands from the repository root in an activated Python 3.14 environment. The first notebook downloads and verifies the UCI source.
+
+```sh
+python -m pip install -r requirements-eda.txt
+jupyter-execute notebooks/01_data_audit.ipynb
+jupyter-execute notebooks/02_exploratory_analysis.ipynb
+```
+
 ## 1. Define the prediction
 
 **Project goal:** Estimate the probability that an existing credit card customer will have a default payment in the following month, using information available by the end of the current month.
@@ -35,7 +65,7 @@ The nineteenth input is the credit limit (`X1`). Use an explicit list of input c
 
 The initial CSV check found 30,000 rows, 30,000 unique customer IDs, and no blank cells. The target has 23,364 customers without a default payment and 6,636 with one, a default rate of 22.12%.
 
-Open the [data audit notebook](notebooks/01_data_audit.ipynb) to follow the checks and run each step. To reproduce the audit from the repository root in a Python 3.14 virtual environment:
+To reproduce only the [data audit notebook](notebooks/01_data_audit.ipynb), use the smaller set of dependencies in a Python 3.14 environment.
 
 ```sh
 python -m pip install -r requirements-data.txt
@@ -63,9 +93,9 @@ Use one reproducible, stratified 80/20 customer split. Use the same training fol
 
 | Owner | First GitHub issue | Handoff |
 | --- | --- | --- |
-| Project organizer · data | [Audit the UCI cohort and build the shared customer split](https://github.com/tlegenovv21/Credit-default-prediction/issues/1) | Reproducible split, data checks and named feature sets |
-| Modeling teammate | [Train the four A–D baselines](https://github.com/tlegenovv21/Credit-default-prediction/issues/2) | Runnable pipelines and one probability per model per held-out customer |
-| Evaluation teammate | [Measure the value of additional history](https://github.com/tlegenovv21/Credit-default-prediction/issues/3) | Comparison table, calibration plot and interpretation of C versus D |
+| Project organizer · data | [Audit the UCI cohort and build the shared customer split](https://github.com/zeropoint-team/Credit-default-prediction/issues/1) | Reproducible split, data checks and named feature sets |
+| Modeling teammate | [Train the four A–D baselines](https://github.com/zeropoint-team/Credit-default-prediction/issues/2) | Runnable pipelines and one probability per model per held-out customer |
+| Evaluation teammate | [Measure the value of additional history](https://github.com/zeropoint-team/Credit-default-prediction/issues/3) | Comparison table, calibration plot and interpretation of C versus D |
 
 ## GitHub workflow
 
