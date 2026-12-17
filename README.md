@@ -7,7 +7,7 @@
 | Work | What to open | What it establishes |
 | --- | --- | --- |
 | 1. Data preparation | [Customer audit and split](notebooks/01_data_audit.ipynb) | Each customer appears once. All experiments use the same 24,000 training and 6,000 test IDs. |
-| 2. Exploratory data analysis | [Repayment history, bills and payments](notebooks/02_exploratory_analysis.ipynb) | Steps 1–5 examine September. Step 6 compares April–August histories within each September status using training customers only. |
+| 2. Exploratory data analysis | [Repayment history, bills and payments](notebooks/02_exploratory_analysis.ipynb) | Steps 1–5 examine September. Step 6 compares earlier histories within each September status. Step 7 compares bills and payments across months. All use training customers only. |
 | 3. Modeling | [Issue #2](https://github.com/zeropoint-team/Credit-default-prediction/issues/2) | Train A–D on shared validation folds and fit preprocessing inside each training fold. |
 | 4. Evaluation | [Issue #3](https://github.com/zeropoint-team/Credit-default-prediction/issues/3) | Compare C and D on the same customers for ranking, probability quality and calibration. |
 
@@ -21,6 +21,8 @@ Among 4,527 customers who paid on time in September (`X6 = -1`), next-month defa
 | At least one documented delay code | 767 | 240 | 31.29% |
 
 The gap is **17.65 percentage points**. Codes 1–9 identify documented delays. The first group can include undocumented codes −2 and 0, so it does not establish a perfect payment record. These customers share a September status but can differ in their bills, limits and payments. The gap motivates the C–D comparison. It does not measure a model improvement.
+
+**Step 7 checks how much the monthly inputs overlap.** August and September bills had a Pearson correlation of **0.952**, yet 21,901 of 24,000 training customers had different bills in those months. Payments for the same pair of months had a correlation of **0.308**. We keep the original A–D inputs and use the same validation folds to test whether earlier history improves predictions.
 
 To reproduce both notebooks, run these commands from the repository root in an activated Python 3.14 environment. The first notebook downloads and verifies the UCI source.
 
