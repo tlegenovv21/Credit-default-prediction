@@ -1,6 +1,6 @@
 # Credit Default Prediction
 
-**Does adding five months of financial history improve next-month default predictions?** We compare a September snapshot with April–September history for the same customers. The team has audited the data and explored repayment patterns. We have yet to compare the models.
+**Does adding five months of financial history improve next-month default predictions?** We compare a September snapshot with April–September history for the same customers. Our first validation result shows a small ranking gain from the September bill alone. The main comparison of C and D is still ahead.
 
 ### Start here
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 1. Data preparation | [Customer audit and split](notebooks/01_data_audit.ipynb) | Each customer appears once. All experiments use the same 24,000 training and 6,000 test IDs. |
 | 2. Exploratory data analysis | [Repayment history, bills and payments](notebooks/02_exploratory_analysis.ipynb) | Steps 1–5 examine September. Step 6 compares earlier histories within each September status. Step 7 compares bills and payments across months. All use training customers only. |
-| 3. Modeling | [Issue #2](https://github.com/zeropoint-team/Credit-default-prediction/issues/2) | Train A–D on shared validation folds and fit preprocessing inside each training fold. |
+| 3. Modeling | [Baseline models](notebooks/03_baseline_models.ipynb) · [Issue #2](https://github.com/zeropoint-team/Credit-default-prediction/issues/2) | Step 4 compares A and B on five shared validation folds. C and D will reuse those folds. |
 | 4. Evaluation | [Issue #3](https://github.com/zeropoint-team/Credit-default-prediction/issues/3) | Compare C and D on the same customers for ranking, probability quality and calibration. |
 
 ### What the training data shows
@@ -24,12 +24,26 @@ The gap is **17.65 percentage points**. Codes 1–9 identify documented delays. 
 
 **Step 7 checks how much the monthly inputs overlap.** August and September bills had a Pearson correlation of **0.952**, yet 21,901 of 24,000 training customers had different bills in those months. Payments for the same pair of months had a correlation of **0.308**. We keep the original A–D inputs and use the same validation folds to test whether earlier history improves predictions.
 
-To reproduce both notebooks, run these commands from the repository root in an activated Python 3.14 environment. The first notebook downloads and verifies the UCI source.
+### First validation results
+
+Each of the 24,000 training customers received one out-of-fold probability from A and B. For each round, we fitted A's rate and B's scaler and logistic regression on 19,200 customers, then scored both predictors on the other 4,800. The table averages the five round scores.
+
+| Predictor | Average precision ↑ | Brier score ↓ |
+| --- | ---: | ---: |
+| A · Fitting default rate | 0.2212083 | 0.1722752 |
+| B · September bill (`X12`) | 0.2295268 | 0.1721946 |
+
+B improved average precision in all five rounds, by 0.83 percentage points on average. Its mean squared probability error fell by only 0.000081 and increased in round 3. The [modeling notebook](notebooks/03_baseline_models.ipynb) shows the calibration plot and group sizes. The 6,000 test customers remain reserved for final evaluation.
+
+### Reproduce the results
+
+Run these commands from the repository root in an activated Python 3.14 environment. The first notebook downloads and verifies the UCI source.
 
 ```sh
 python -m pip install -r requirements-eda.txt
 jupyter-execute notebooks/01_data_audit.ipynb
 jupyter-execute notebooks/02_exploratory_analysis.ipynb
+jupyter-execute notebooks/03_baseline_models.ipynb
 ```
 
 ## 1. Define the prediction
